@@ -14,7 +14,15 @@ local function _get_expand_lines(startline, endline)
 end
 
 local function _get_match_index(ctx, block)
-  local _re = vim.regex(ctx)
+  local magic = (ctx == '=' and [[\V]]) or [[\v]]
+  local very_magic_ctx = magic .. ctx
+  local ok, _re = pcall(vim.regex, very_magic_ctx)
+  if not ok then
+    return function()
+      return nil
+    end
+  end
+
   return block
       and function(line)
         local match = _re:match_str(line:sub(block[1] + 1, block[2] + 1))
@@ -27,7 +35,6 @@ local function _get_match_index(ctx, block)
     end
 end
 
-local _rgx = { prefix = [[\%[?$]], suffix = [[^\%[?]] }
 local _align = {
   -- This function is based on https://github.com/RRethy/nvim-align
   -- is publicly available under the terms of the Vim license.
@@ -41,6 +48,10 @@ local _align = {
     local expand_lines = self.lines.expand
     local count = #base_lines
     local match_idx = _get_match_index(ctx, block)
+    if not match_idx then
+      return
+    end
+
     for n = 1, count, 1 do
       local base_line = base_lines[n]
       local expand_line = expand_lines[n]
@@ -79,9 +90,8 @@ local _align = {
   end,
 
   ---@param typed string
-  ---@param escape boolean
   ---@return nil|boolean|string
-  input = function(self, typed, escape)
+  input = function(self, typed)
     if typed == '' then
       return
     end
@@ -92,34 +102,32 @@ local _align = {
     if key == '<esc>' or key == '<c-c>' then
       return false
     end
-    if key == '<del>' then
-      if escape and self.ctx[2]:find(_rgx.suffix) then
-        self.ctx[2] = self.ctx[2]:gsub(_rgx.suffix, '')
-      else
-        self.ctx[2] = self.ctx[2]:sub(2)
-      end
+
+    if key == '<home>' or key == '<c-a>' then
+      self.ctx[2] = self.ctx[1] .. self.ctx[2]
+      self.ctx[1] = ''
+    elseif key == '<end>' or key == '<c-e>' then
+      self.ctx[1] = self.ctx[1] .. self.ctx[2]
+      self.ctx[2] = ''
+    elseif key == '<del>' then
+      self.ctx[2] = self.ctx[2]:sub(2)
     elseif key == '<bs>' or key == '<c-h>' then
-      if escape and self.ctx[1]:find(_rgx.prefix) then
-        self.ctx[1] = self.ctx[1]:gsub(_rgx.prefix, '')
-      else
+      self.ctx[1] = self.ctx[1]:sub(1, -2)
+    elseif key == '<left>' or key == '<c-b>' then
+      if #self.ctx[1] > 0 then
+        self.ctx[2] = self.ctx[1]:sub(-1) .. self.ctx[2]
         self.ctx[1] = self.ctx[1]:sub(1, -2)
       end
-    elseif key == '<left>' or key == '<c-b>' then
-      self.ctx[2] = self.ctx[1]:sub(-1) .. self.ctx[2]
-      self.ctx[1] = self.ctx[1]:sub(1, -2)
     elseif key == '<right>' or key == '<c-f>' then
-      self.ctx[1] = self.ctx[1] .. self.ctx[2]:sub(1, 1)
-      self.ctx[2] = self.ctx[2]:sub(2)
+      if #self.ctx[2] > 0 then
+        self.ctx[1] = self.ctx[1] .. self.ctx[2]:sub(1, 1)
+        self.ctx[2] = self.ctx[2]:sub(2)
+      end
     elseif key == '<c-u>' then
       self.ctx[1] = ''
     elseif key == '<c-w>' then
-      self.ctx[1] = self.ctx[1]:match('^(.*) ')
+      self.ctx[1] = self.ctx[1]:match('^(.*%s)') or ''
     elseif not typed:find('\x80') then
-      if escape and typed:find('[', 1, true) then
-        if not typed:find('\\[', 1, true) then
-          typed = '\\['
-        end
-      end
       self.ctx[1] = self.ctx[1] .. typed
     end
 
@@ -160,9 +168,9 @@ return {
       ctx = { '', '' },
     }, _align)
     vim.on_key(function(_, typed)
-      local _ctx = instance:input(typed, true)
+      local _ctx = instance:input(typed)
 
-      if not _ctx then
+      if _ctx == nil then
         return
       end
 
@@ -170,11 +178,16 @@ return {
         instance:end_align()
         return
       end
+
       instance:clear_namespace()
-      if _ctx ~= '' then
-        local block = is_blockwise and { s[2], e[2] }
-        aligned_lines = instance:align(_ctx, block)
+
+      if _ctx == '' then
+        vim.cmd.redraw()
+        return
       end
+
+      local block = is_blockwise and { s[2], e[2] }
+      aligned_lines = instance:align(_ctx, block)
       vim.cmd.redraw()
     end, ns, {})
     vim.ui.input({ prompt = 'align(regex): ' }, function(input)
