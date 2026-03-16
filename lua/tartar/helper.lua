@@ -41,7 +41,7 @@ function M.split_option_value(name, option)
 end
 
 -- Get the wrap marker status numerically
----@return integer extends,integer precedes
+---@return integer Extends, integer Precedes
 function M.get_wrap_marker_flags()
   local listchars = vim.opt.listchars:get()
   local extends = listchars.extends and 1 or 0
@@ -54,7 +54,7 @@ end
 ---Get currently selected visual range on zero-based index.
 ---@param base_row integer Whether the starting row is 0 or 1
 ---@param base_col integer Whether the starting column is 0 or 1
----@param is_blockwise boolean Whether the selection is blockwise
+---@param is_blockwise? boolean Whether the selection is blockwise
 ---@return WinPos,WinPos,boolean
 function M.get_selected_range(base_row, base_col, is_blockwise)
   base_row = base_row == 1 and 0 or 1
@@ -185,27 +185,25 @@ function M.parse_path(bufnr)
 end
 
 local function _value_converter(value)
-  local tbl = {}
   local t = type(value)
   if t == 'function' then
-    tbl = value()
-    return type(tbl) == 'table' and tbl or {}
-  elseif t == 'string' then
+    local res = value()
+    return type(res) == 'table' and res or {}
+  end
+  if t == 'string' then
     return { value }
-  elseif t == 'table' then
-    for att, _value in pairs(value) do
-      local att_t = type(_value)
-      if att_t == 'function' then
-        _value = _value()
-        if _value then
-          tbl[att] = _value
-        end
+  end
+  if t == 'table' then
+    local tbl = {}
+    for att, v in pairs(value) do
+      local att_t = (type(v) == 'function' and v() or v)
+      if att_t ~= nil then
+        tbl[att] = att_t
       end
-      tbl[att] = _value
     end
     return tbl
   end
-  return tbl
+  return {value}
 end
 
 -- Set default highlights

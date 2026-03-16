@@ -7,9 +7,8 @@ function M.has_clients(bufnr)
   return #lsp.get_clients({ bufnr = bufnr }) > 0
 end
 
----@generic serverName string
+---@alias serverName string
 ---@alias ServerNames serverName[]
-
 ---@class ServerDetails table<serverName,vim.lsp.client>
 
 ---@class Clients :ServerDetails
