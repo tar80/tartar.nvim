@@ -203,7 +203,7 @@ local function _value_converter(value)
     end
     return tbl
   end
-  return {value}
+  return { value }
 end
 
 -- Set default highlights

@@ -43,18 +43,18 @@ end
 
 function tartar.setup()
   local beacon = _require('tartar.beacon')
-  local compat = _require('tartar.compat')
   local file = _require('tartar.file')
-  local helper = _require('tartar.helper')
   local highlight = _require('tartar.highlight')
   local lsp = _require('tartar.lsp')
   local render = _require('tartar.render')
   local position = _require('tartar.position')
   local timer = _require('tartar.timer')
   local treesitter = _require('tartar.treesitter')
-  local util = _require('tartar.util')
-  local icon_symbol = _require('tartar.icon.symbol')
-  local icon_ui = _require('tartar.icon.ui')
+  local compat = require('tartar.compat')
+  local helper = require('tartar.helper')
+  local util = require('tartar.util')
+  local icon_symbol = require('tartar.icon.symbol')
+  local icon_ui = require('tartar.icon.ui')
   package.loaded['fret.beacon'] = beacon
   package.loaded['fret.compat'] = compat
   package.loaded['fret.helper'] = helper
