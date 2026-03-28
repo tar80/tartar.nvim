@@ -64,18 +64,18 @@ This sauce is based on [RRethy/nvim-align](https://github.com/RRethy/nvim-align)
 
 The following keys are supported within the alignment input bar:
 
-| Key                | Action                             |
-| :----------------- | :--------------------------------- |
-| <CR>               | Accept and apply the alignment     |
-| <Esc>, <C-c>       | Cancel and revert changes          |
-| <BS>, <C-h>        | Delete character before the cursor |
-| <Del>              | Delete character under the cursor  |
-| <Left>, <C-b>      | Move cursor left                   |
-| <Right>, ~~<C-f>~~ | Move cursor right                  |
-| <Home>, <C-a>      | Move cursor to the beginning       |
-| <End>, <C-e>       | Move cursor to the end             |
-| <C-w>              | Delete the word before the cursor  |
-| <C-u>              | Clear the input bar                |
+| Key                  | Action                             |
+| :------------------- | :--------------------------------- |
+| \<CR>                | Accept and apply the alignment     |
+| \<Esc>, \<C-c>       | Cancel and revert changes          |
+| \<BS>, \<C-h>        | Delete character before the cursor |
+| \<Del>               | Delete character under the cursor  |
+| \<Left>, \<C-b>      | Move cursor left                   |
+| \<Right>, ~~\<C-f>~~ | Move cursor right                  |
+| \<Home>, \<C-a>      | Move cursor to the beginning       |
+| \<End>, \<C-e>       | Move cursor to the end             |
+| \<C-w>               | Delete the word before the cursor  |
+| \<C-u>               | Clear the input bar                |
 
 > [!CAUTION]
 > **Input Limitations**
