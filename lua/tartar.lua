@@ -1,55 +1,20 @@
 local tartar = {}
+local loader = require('tartar.loader')
+local lazy_load = loader.lazy_load
 
---[[
-  Copyright 2024 folke
-
-  Licensed under the Apache License, Version 2.0 (the "License");
-  you may not use this file except in compliance with the License.
-  You may obtain a copy of the License at
-
-      http://www.apache.org/licenses/LICENSE-2.0
-
-  Unless required by applicable law or agreed to in writing, software
-  distributed under the License is distributed on an "AS IS" BASIS,
-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-  See the License for the specific language governing permissions and
-  limitations under the License.
-]]
----@source https://github.com/folke/flash.nvim/blob/main/lua/flash/require.lua
-local function _require(module)
-  local mod = nil
-
-  local function load()
-    if not mod then
-      mod = require(module)
-      package.loaded[module] = mod
-    end
-    return mod
-  end
-
-  return type(package.loaded[module]) == 'table' and package.loaded[module]
-    or setmetatable({}, {
-      __index = function(_, key)
-        return load()[key]
-      end,
-      __newindex = function(_, key, value)
-        load()[key] = value
-      end,
-      __call = function(_, ...)
-        return load()(...)
-      end,
-    })
+function tartar.print_stats()
+  vim.print(loader._load_stats())
 end
 
 function tartar.setup()
-  local beacon = _require('tartar.beacon')
-  local file = _require('tartar.file')
-  local highlight = _require('tartar.highlight')
-  local lsp = _require('tartar.lsp')
-  local render = _require('tartar.render')
-  local position = _require('tartar.position')
-  local timer = _require('tartar.timer')
-  local treesitter = _require('tartar.treesitter')
+  local beacon = lazy_load('tartar.beacon')
+  local file = lazy_load('tartar.file')
+  local highlight = lazy_load('tartar.highlight')
+  local lsp = lazy_load('tartar.lsp')
+  local render = lazy_load('tartar.render')
+  local position = lazy_load('tartar.position')
+  local timer = lazy_load('tartar.timer')
+  local treesitter = lazy_load('tartar.treesitter')
   local compat = require('tartar.compat')
   local helper = require('tartar.helper')
   local util = require('tartar.util')
