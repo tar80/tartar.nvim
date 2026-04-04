@@ -55,7 +55,7 @@ end
 ---@return function fun(target:RGB,base:RGB):R,G,B
 function M.combine(mode)
   local function _combine_light(target, base, intensity)
-  intensity = intensity or 1
+    intensity = intensity or 1
     return math.max(0, math.floor(target[1] - (255 - base[1]) * intensity)),
       math.max(0, math.floor(target[2] - (255 - base[2]) * intensity)),
       math.max(0, math.floor(target[3] - (255 - base[3]) * intensity))
